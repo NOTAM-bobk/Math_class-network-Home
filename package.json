@@ -1,9 +1,9 @@
 {
-  "name": "mathclass-network",
+  "name": "mathclass-games",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.0.0",
   "type": "module",
-  "description": "MathClass Network — a peer-led math study network at mathclass.uk",
+  "description": "mathclass games — a searchable shelf of unblocked browser games at mathclass.uk",
   "homepage": "https://mathclass.uk",
   "scripts": {
     "predev": "npm run sync:games",

@@ -1,6 +1,8 @@
 import { Link } from "react-router-dom";
+import { Footer } from "../components/Footer";
+import { Header } from "../components/Header";
+import { SITE } from "../data/site";
 import { useSeo } from "../lib/seo";
-import "../legal.css";
 
 type LegalKind = "terms" | "privacy";
 
@@ -12,77 +14,78 @@ type LegalSection = {
 
 type LegalPage = {
   title: string;
-  kicker: string;
   lead: string;
   sections: LegalSection[];
 };
 
-const REPO = "https://github.com/NOTAM-bobk/Math_class-network-Home";
-
 const PAGES: Record<LegalKind, LegalPage> = {
   terms: {
     title: "Terms of Service",
-    kicker: "Plain terms",
-    lead: "The short version: browse freely, play and watch on the sites that host those things, and be decent to the people in the rooms.",
+    lead: "The short version: the library is free to browse, the games live on games.mathclass.uk, and whatever you do there follows that site's rules.",
     sections: [
       {
-        heading: "Using mathclass.network",
+        heading: "Using the library",
         body: [
-          "This site is a free, peer-led network for people learning maths. You can look around the classes, games and videos without an account, and there is nothing to pay.",
+          "mathclass games is a free catalogue of browser games. You can browse the covers and search the catalogue without an account, and there is nothing to pay.",
         ],
       },
       {
-        heading: "Games and videos",
+        heading: "Games run on other sites",
         body: [
-          "Search results point at games.mathclass.uk and videos.mathclass.uk. Those are separate sites with their own content and rules, so opening a result leaves this site and that site's terms apply.",
+          "Every cover links to the game on games.mathclass.uk, or for a few titles, another games host. Opening a game leaves this site, and the destination's terms, privacy policy and content rules apply from that point.",
         ],
       },
       {
-        heading: "Posting in the rooms",
+        heading: "Covers and game artwork",
         body: [
-          "Post your own working, and credit anything you did not write. No harassment, spam, or deliberately wrong answers passed off as help.",
+          "Game titles, covers and screenshots belong to the people who made them. They appear here to identify each game in the catalogue. If you hold the rights to artwork and want an entry changed or removed, open an issue on the project repository.",
         ],
       },
       {
         heading: "Provided as it is",
         body: [
-          "The network is run by students. Rooms, links and catalogues can change or break, and the site comes with no warranty that everything is correct or always available.",
+          "Games, links and covers change or break over time. This site does not control what a game contains or whether it stays online, and it comes with no promise that every entry is available or suitable for every player.",
         ],
       },
       {
         heading: "Changes to these terms",
         body: [
-          "These terms will be updated as the network grows. The date at the top of this page shows the last change.",
+          "These terms will be updated as the library changes. The date at the top of this page shows the last edit.",
         ],
       },
       {
         heading: "Questions",
         body: ["If something here is unclear, open an issue on the project repository."],
-        link: { label: "Math_class-network-Home on GitHub", href: REPO },
+        link: { label: "Math_class-network-Home on GitHub", href: SITE.repo },
       },
     ],
   },
   privacy: {
     title: "Privacy Policy",
-    kicker: "What is collected",
-    lead: "The short version: there is no account, no analytics and no advertising here, and most searches never leave your browser.",
+    lead: "The short version: there is no account, no analytics and no advertising here, and what you search for never leaves your browser.",
     sections: [
       {
-        heading: "What this page stores",
+        heading: "What this site stores",
         body: [
-          "The start page does not ask you to sign in, sets no cookies of its own, and loads no analytics, advertising or tracking scripts. Browsing it leaves nothing stored about you on our side.",
+          "This site does not ask you to sign in, sets no cookies of its own and loads no analytics, advertising or tracking scripts. The static host that serves the files may keep standard request logs.",
         ],
       },
       {
-        heading: "How search works",
+        heading: "Search happens in your browser",
         body: [
-          "Game results come from a catalogue bundled with the site, so game searches are answered entirely in your browser. Video searches send the words you type to the public catalogue at v3-cinemeta.strem.io to fetch matching titles, the same service videos.mathclass.uk uses.",
+          "The game catalogue is bundled with the site, so searches are answered locally. The words you type are not sent anywhere. A search is kept in the page address so you can share or reload the result.",
         ],
       },
       {
-        heading: "Following a result",
+        heading: "Cover images",
         body: [
-          "Games and videos are hosted on other math_class sites. Once you open one, that site's own privacy policy covers whatever it collects.",
+          "Cover images load from games.mathclass.uk, which receives your IP address and the image request as the host of those files. Its privacy policy covers those requests.",
+        ],
+      },
+      {
+        heading: "Opening a game",
+        body: [
+          "Games open on games.mathclass.uk or another games host. Once you follow a link, the destination's privacy policy covers anything it collects.",
         ],
       },
       {
@@ -94,7 +97,7 @@ const PAGES: Record<LegalKind, LegalPage> = {
       {
         heading: "Questions",
         body: ["If you want to know how something works, ask on the project repository."],
-        link: { label: "Math_class-network-Home on GitHub", href: REPO },
+        link: { label: "Math_class-network-Home on GitHub", href: SITE.repo },
       },
     ],
   },
@@ -104,30 +107,24 @@ export default function Legal({ kind }: { kind: LegalKind }) {
   const page = PAGES[kind];
 
   useSeo({
-    title: `${page.title} — MathClass Network`,
+    title: `${page.title} — ${SITE.name}`,
     description: page.lead,
     path: `/${kind}`,
   });
 
   return (
     <>
-      <section className="page-head">
-        <div className="wrap">
-          <p className="kicker">
-            <span>Legal</span> {page.kicker}
-          </p>
+      <Header />
+
+      <main id="main" className="legal-page">
+        <div className="wrap legal-wrap">
           <h1>{page.title}</h1>
-          <p className="lead">{page.lead}</p>
-        </div>
-      </section>
+          <p className="legal-updated">Last updated 4 December 2026</p>
+          <p className="legal-lead">{page.lead}</p>
 
-      <section className="section section-tight">
-        <div className="wrap">
-          <div className="legal">
-            <p className="legal-updated">Last updated 27 November 2026</p>
-
+          <div className="legal-body">
             {page.sections.map((section) => (
-              <section className="legal-block" key={section.heading}>
+              <section key={section.heading}>
                 <h2>{section.heading}</h2>
                 {section.body.map((paragraph) => (
                   <p key={paragraph}>{paragraph}</p>
@@ -139,13 +136,15 @@ export default function Legal({ kind }: { kind: LegalKind }) {
                 ) : null}
               </section>
             ))}
-
-            <p className="legal-back">
-              <Link to="/">Back to the start page</Link>
-            </p>
           </div>
+
+          <p className="legal-back">
+            <Link to="/">Back to the games library</Link>
+          </p>
         </div>
-      </section>
+      </main>
+
+      <Footer />
     </>
   );
 }

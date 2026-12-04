@@ -1,12 +1,12 @@
 {
-  "name": "MathClass Network",
-  "short_name": "MathClass",
-  "description": "A free, peer-led study network for math students.",
+  "name": "mathclass games",
+  "short_name": "mathclass",
+  "description": "A free library of browser games with covers you can search and scroll.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#FFFCF6",
-  "theme_color": "#4930F5",
+  "background_color": "#070A14",
+  "theme_color": "#070A14",
   "icons": [
     {
       "src": "/favicon.svg",

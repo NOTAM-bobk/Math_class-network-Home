@@ -1,7 +1,7 @@
 /**
  * Builds dist/og-image.png (1200x630) from flat shapes.
  * Keeping the card as code means the repo stays text-only and the asset can
- * never drift from the brand colours used in src/styles.css.
+ * never drift from the palette used in src/styles.css.
  */
 import { deflateSync } from "node:zlib";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -13,21 +13,22 @@ const CW = WIDTH * SS;
 const CH = HEIGHT * SS;
 
 const COLOURS = {
-  paper: [255, 252, 246],
-  dots: [237, 228, 211],
-  ink: [20, 18, 31],
-  indigo: [73, 48, 245],
-  lime: [210, 248, 111],
-  coral: [255, 139, 99],
-  sky: [165, 227, 255],
-  lavender: [238, 235, 255],
+  bg: [7, 10, 20],
+  dots: [19, 26, 46],
+  deep: [10, 15, 30],
+  surface: [17, 24, 49],
+  coral: [255, 90, 60],
+  coralInk: [26, 10, 6],
+  cream: [244, 238, 223],
+  mint: [127, 227, 212],
+  sun: [255, 203, 87],
 };
 
 const pixels = Buffer.alloc(CW * CH * 3);
 for (let i = 0; i < CW * CH; i += 1) {
-  pixels[i * 3] = COLOURS.paper[0];
-  pixels[i * 3 + 1] = COLOURS.paper[1];
-  pixels[i * 3 + 2] = COLOURS.paper[2];
+  pixels[i * 3] = COLOURS.bg[0];
+  pixels[i * 3 + 1] = COLOURS.bg[1];
+  pixels[i * 3 + 2] = COLOURS.bg[2];
 }
 
 function put(x, y, colour) {
@@ -87,47 +88,47 @@ function roundedRect(x0, y0, x1, y1, radius, colour) {
   }
 }
 
-function line(x0, y0, x1, y1, thickness, colour) {
-  const ax = x0 * SS;
-  const ay = y0 * SS;
-  const bx = x1 * SS;
-  const by = y1 * SS;
-  const half = (thickness * SS) / 2;
-  const xMin = Math.max(0, Math.floor(Math.min(ax, bx) - half));
-  const xMax = Math.min(CW - 1, Math.ceil(Math.max(ax, bx) + half));
-  const yMin = Math.max(0, Math.floor(Math.min(ay, by) - half));
-  const yMax = Math.min(CH - 1, Math.ceil(Math.max(ay, by) + half));
-  const vx = bx - ax;
-  const vy = by - ay;
-  const lengthSq = vx * vx + vy * vy || 1;
-  for (let y = yMin; y <= yMax; y += 1) {
-    for (let x = xMin; x <= xMax; x += 1) {
-      const t = Math.min(1, Math.max(0, ((x - ax) * vx + (y - ay) * vy) / lengthSq));
-      const dx = x - (ax + t * vx);
-      const dy = y - (ay + t * vy);
-      if (dx * dx + dy * dy <= half * half) put(x, y, colour);
+/** Fills the play glyph: a vertical left edge, a point on the right. */
+function playGlyph(cx, cy, size, colour) {
+  const left = cx - size * 0.42;
+  const top = cy - size * 0.56;
+  const bottom = cy + size * 0.56;
+  const tip = cx + size * 0.58;
+
+  for (let y = Math.max(0, Math.floor(top * SS)); y <= Math.min(CH - 1, Math.ceil(bottom * SS)); y += 1) {
+    const py = (y + 0.5) / SS;
+    const right =
+      py <= cy
+        ? left + ((tip - left) * (py - top)) / (cy - top)
+        : tip - ((tip - left) * (py - cy)) / (bottom - cy);
+
+    for (let x = Math.max(0, Math.floor(left * SS)); x <= Math.min(CW - 1, Math.ceil(right * SS)); x += 1) {
+      const px = (x + 0.5) / SS;
+      if (px >= left && px <= right) put(x, y, colour);
     }
   }
 }
 
 // --- composition -----------------------------------------------------------
-for (let x = 14; x < WIDTH; x += 26) {
-  for (let y = 14; y < HEIGHT; y += 26) {
-    circle(x, y, 1.4, COLOURS.dots);
+for (let x = 18; x < WIDTH; x += 26) {
+  for (let y = 18; y < HEIGHT; y += 26) {
+    circle(x, y, 1.2, COLOURS.dots);
   }
 }
 
-circle(-70, -80, 320, COLOURS.lime);
-circle(1180, 720, 330, COLOURS.lavender);
+circle(70, -140, 360, COLOURS.deep);
+circle(1190, 720, 340, COLOURS.deep);
 
-ring(880, 168, 52, 12, COLOURS.coral);
-circle(322, 452, 30, COLOURS.sky);
-circle(1010, 520, 14, COLOURS.indigo);
+roundedRect(120, 132, 348, 360, 28, COLOURS.surface);
+roundedRect(852, 292, 1080, 520, 28, COLOURS.surface);
+circle(268, 200, 12, COLOURS.coral);
+circle(976, 452, 10, COLOURS.mint);
 
-roundedRect(450, 165, 750, 465, 76, COLOURS.indigo);
-line(520, 235, 680, 395, 30, COLOURS.paper);
-line(680, 235, 520, 395, 30, COLOURS.paper);
-circle(724, 192, 28, COLOURS.lime);
+ring(1044, 132, 44, 9, COLOURS.sun);
+circle(158, 508, 18, COLOURS.mint);
+
+roundedRect(444, 159, 756, 471, 84, COLOURS.coral);
+playGlyph(590, 315, 150, COLOURS.coralInk);
 
 // --- encode PNG ------------------------------------------------------------
 const out = Buffer.alloc(WIDTH * HEIGHT * 3);

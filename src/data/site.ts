@@ -1,8 +1,10 @@
 export const SITE = {
-  name: "MathClass Network",
-  shortName: "MathClass",
+  name: "mathclass games",
+  shortName: "mathclass",
   domain: "mathclass.uk",
   url: "https://mathclass.uk",
+  gamesOrigin: "https://games.mathclass.uk",
+  repo: "https://github.com/NOTAM-bobk/Math_class-network-Home",
   description:
-    "A free, peer-led study network for math students: class rooms, daily problems and people working through the same material you are.",
+    "A free library of browser games: search the catalogue, browse the covers and jump straight into a game. No sign-in, nothing to install.",
 } as const;

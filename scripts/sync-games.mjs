@@ -16,10 +16,6 @@ function absoluteUrl(url) {
   return new URL(url, `${HUB_ORIGIN}/`).toString();
 }
 
-function pathOf(url) {
-  return new URL(url, `${HUB_ORIGIN}/`).pathname;
-}
-
 async function readJson(url) {
   const response = await fetch(url, { signal: AbortSignal.timeout(20_000) });
   if (!response.ok) throw new Error(`${url} responded ${response.status}`);
@@ -33,12 +29,10 @@ async function readText(url) {
 }
 
 let catalog;
-let config;
 let coverSource = "";
 try {
-  [catalog, config, coverSource] = await Promise.all([
+  [catalog, coverSource] = await Promise.all([
     readJson(`${SOURCE}/catalog.json`),
-    readJson(`${SOURCE}/games/config.json`),
     // Covers are optional: keep the index usable if the map moves.
     readText(`${SOURCE}/src/lib/gameCovers.ts`).catch(() => ""),
   ]);
@@ -57,13 +51,6 @@ if (!Array.isArray(catalog)) {
   throw new Error("catalog.json did not contain an array");
 }
 
-// config.json still carries the category labels for the hand-picked games.
-const categoryByPath = new Map(
-  (config.games ?? [])
-    .filter((game) => game?.url && game?.category)
-    .map((game) => [pathOf(game.url), game.category]),
-);
-
 // The hub generates this map from /covers; parse the plain object entries.
 const coverById = new Map();
 for (const match of coverSource.matchAll(/"([^"]+)"\s*:\s*"(\/covers\/[^"]+)"/g)) {
@@ -72,21 +59,24 @@ for (const match of coverSource.matchAll(/"([^"]+)"\s*:\s*"(\/covers\/[^"]+)"/g)
 
 const games = catalog
   .filter((game) => game?.id && game?.name && game?.url && !game.disabled)
-  // Hub "site-" rows point at other network sites, not games.
-  .filter((game) => !String(game.id).startsWith("site-"))
+  // "site-" rows point at other network sites, "tool-" rows at chat/video apps.
+  .filter((game) => !/^(site|tool)-/.test(String(game.id)))
   .map((game) => {
     const url = absoluteUrl(game.url);
-    const category = categoryByPath.get(pathOf(url));
     const cover = coverById.get(String(game.id));
+    const description = game.description
+      ? String(game.description).replace(/\s+/g, " ").trim().slice(0, 160)
+      : "";
+
     return {
       id: String(game.id),
       name: String(game.name),
       url,
-      ...(category ? { category } : {}),
       ...(cover ? { cover: `${HUB_ORIGIN}${cover}` } : {}),
-      ...(game.description ? { description: String(game.description) } : {}),
-      ...(Array.isArray(game.tags) && game.tags.length ? { tags: game.tags.map(String) } : {}),
-      ...(game.editorsPick ? { editorsPick: true } : {}),
+      ...(description ? { description } : {}),
+      ...(Array.isArray(game.tags) && game.tags.length
+        ? { tags: game.tags.slice(0, 8).map(String) }
+        : {}),
     };
   });
 

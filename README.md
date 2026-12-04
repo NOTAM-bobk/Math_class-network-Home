@@ -1,11 +1,24 @@
-# MathClass Network
+# mathclass games
 
-A peer-led study network for math students. React + TypeScript + Vite, served at
-[mathclass.uk](https://mathclass.uk).
+A searchable shelf of unblocked browser games at [mathclass.uk](https://mathclass.uk).
+Browse the covers, filter by genre, or search the catalogue and open a game in one
+click. React + TypeScript + Vite, deployed to GitHub Pages.
+
+## What the site does
+
+- Shows the whole games hub catalogue as a grid of covers.
+- Filters instantly by genre or free text; searches stay in the URL (`/?q=…&tag=…`)
+  so a filtered shelf can be shared or reloaded.
+- Loads covers lazily and adds more tiles as you scroll.
+- Opens each game in a new tab on `games.mathclass.uk` (or its own host for a few
+  titles). The site itself only presents the catalogue — there is no embed or player.
+
+Covers are loaded from the games hub at runtime. A few catalogue paths are stale, so
+every tile has a designed monogram fallback instead of a broken image.
 
 ## Stack
 
-- React 19 with React Router 7 (client-side routing)
+- React 19 with React Router 7
 - TypeScript (strict) and Vite
 - One hand-written global stylesheet — no UI framework
 - Deployed to GitHub Pages via GitHub Actions
@@ -25,18 +38,25 @@ npm run build      # typecheck, vite build, SPA fallback, social card
 npm run preview    # serve the production build
 ```
 
-Two small build scripts run after Vite:
+Two small scripts run after Vite:
 
-- `scripts/spa-fallback.mjs` copies the built `index.html` to `dist/404.html`. GitHub
-  Pages serves that file for unknown paths, which lets React Router render deep links
-  such as `/classes/geometry` instead of a Pages 404.
-- `scripts/build-og.mjs` renders `dist/og-image.png` (1200×630) from flat shapes using
-  only Node's `zlib`. The social card stays in sync with the brand palette and the repo
-  stays free of binary assets.
+- `scripts/spa-fallback.mjs` copies the built `index.html` to `dist/404.html` so
+  GitHub Pages serves deep links (such as `/terms`) to the React app.
+- `scripts/build-og.mjs` renders `dist/og-image.png` (1200×630) from flat shapes with
+  Node's `zlib`, keeping the social card in sync with the palette and the repo free of
+  binary assets.
 
-The dependency lockfile is not committed yet, so CI installs with `npm install`. Once the
-dependency set is fixed, commit `package-lock.json`, remove it from `.gitignore` and switch
-the workflow to `npm ci` for reproducible installs.
+## Game catalogue
+
+`npm run sync:games` reads the raw catalogue and cover map from the
+[math_class games repo](https://github.com/NOTAM-bobk/math_class), trims each entry to
+the fields the site uses (`id`, `name`, `url`, `cover`, `tags`, `description`) and
+writes the gitignored `src/data/games-catalog.json`. It runs automatically before
+`dev`, `typecheck` and `build`.
+
+- Network rows (`site-…`) and tool rows (`tool-…`) are excluded.
+- A failed refresh keeps the previous snapshot, so offline builds still work.
+- Genres in `src/data/games.ts` are derived from catalogue tags with live counts.
 
 ## Deploy
 
@@ -58,28 +78,22 @@ Point DNS at GitHub Pages, then enable HTTPS in **Settings → Pages**:
 
 ## Routes
 
-| Path             | Page                                  |
-| ---------------- | ------------------------------------- |
-| `/`              | Home, daily problem, topic explorer   |
-| `/classes`       | Class catalogue with filters + search |
-| `/classes/:slug` | Class room detail                     |
-| `/community`     | Rooms, rules, sessions, FAQ           |
-| `*`              | 404                                   |
+| Path       | Page                                                  |
+| ---------- | ----------------------------------------------------- |
+| `/`        | Games library: hero, search, genre filters, cover grid |
+| `/terms`   | Terms of Service                                       |
+| `/privacy` | Privacy Policy                                         |
+| `*`        | 404                                                    |
 
 ## Structure
 
 ```
 src/
-  components/   Nav, Footer, Layout, ProblemCard, TopicTabs, ClassCard, Brand
-  data/         class catalogue, daily problems, sample topics, site constants
-  lib/          SEO hook, scroll reveal hook
-  pages/        Home, Classes, ClassDetail, Community, NotFound
+  components/   Header (search), Brand, GameCard, Cover, Footer
+  data/         catalogue access + genre derivation, site constants
+  lib/          weighted search, SEO hook
+  pages/        Library, Legal, NotFound
   styles.css    design tokens and all component styles
 public/         CNAME, robots.txt, sitemap.xml, manifest, favicon
-scripts/        SPA fallback for Pages, social card generator
+scripts/        catalogue sync, SPA fallback for Pages, social card generator
 ```
-
-## Content notes
-
-Class unit counts and the session timetable are placeholders for the foundation release.
-There is no backend yet: rooms, posting and accounts are the next layer.
