@@ -9,7 +9,7 @@
     "predev": "npm run sync:games",
     "dev": "vite",
     "prebuild": "npm run sync:games",
-    "build": "tsc --noEmit && vite build && node scripts/spa-fallback.mjs && node scripts/build-og.mjs",
+    "build": "tsc --noEmit && vite build && node scripts/build-og.mjs && node scripts/build-game-pages.mjs && node scripts/spa-fallback.mjs",
     "preview": "vite preview",
     "pretypecheck": "npm run sync:games",
     "typecheck": "tsc --noEmit",
