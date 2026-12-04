@@ -7,6 +7,8 @@ type SeoInput = {
   title: string;
   description: string;
   path: string;
+  /** Absolute social-share image, usually a game cover. */
+  image?: string;
   /** Page-specific structured data; removed when a page does not supply it. */
   jsonLd?: JsonLd;
 };
@@ -34,7 +36,7 @@ function setCanonical(href: string) {
 const STRUCTURED_DATA_ID = "page-structured-data";
 
 /** Keeps title, description, canonical, social tags and page JSON-LD in sync with the route. */
-export function useSeo({ title, description, path, jsonLd }: SeoInput) {
+export function useSeo({ title, description, path, image, jsonLd }: SeoInput) {
   useEffect(() => {
     const url = `${SITE.url}${path}`;
 
@@ -45,6 +47,11 @@ export function useSeo({ title, description, path, jsonLd }: SeoInput) {
     setMeta("property", "og:url", url);
     setMeta("name", "twitter:title", title);
     setMeta("name", "twitter:description", description);
+    if (image) {
+      setMeta("property", "og:image", image);
+      setMeta("name", "twitter:image", image);
+      setMeta("property", "og:image:alt", title);
+    }
     setCanonical(url);
 
     let script = document.getElementById(STRUCTURED_DATA_ID) as HTMLScriptElement | null;
@@ -60,5 +67,5 @@ export function useSeo({ title, description, path, jsonLd }: SeoInput) {
     } else if (script) {
       script.remove();
     }
-  }, [title, description, path, jsonLd]);
+  }, [title, description, path, image, jsonLd]);
 }

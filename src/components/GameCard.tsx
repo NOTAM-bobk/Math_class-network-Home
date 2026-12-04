@@ -1,16 +1,15 @@
-import { gameMeta, type Game } from "../data/games";
+import { Link } from "react-router-dom";
+import { gameMeta, gameSlug, type Game } from "../data/games";
 import { Cover } from "./Cover";
 
 export function GameCard({ game }: { game: Game }) {
   const meta = gameMeta(game);
 
   return (
-    <a
+    <Link
       className="game-card"
-      href={game.url}
-      target="_blank"
-      rel="noopener noreferrer"
-      title={`Play ${game.name}`}
+      to={`/game/${gameSlug(game)}`}
+      title={`${game.name} — game page`}
     >
       <span className="game-cover">
         <Cover game={game} />
@@ -22,7 +21,7 @@ export function GameCard({ game }: { game: Game }) {
       </span>
       <span className="game-name">{game.name}</span>
       {meta ? <span className="game-meta">{meta}</span> : null}
-      <span className="sr-only">Opens in a new tab.</span>
-    </a>
+      <span className="sr-only">Opens the game page.</span>
+    </Link>
   );
 }

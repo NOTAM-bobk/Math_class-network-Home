@@ -45,6 +45,17 @@ export const GAMES: Game[] = snapshot.map((game) => {
 
 export const GAME_COUNT = GAMES.length;
 
+/** Stable, readable URL segment for a game page. */
+export function gameSlug(game: Game) {
+  return game.id.replace(/^game-/, "");
+}
+
+const GAME_BY_SLUG = new Map(GAMES.map((game) => [gameSlug(game), game]));
+
+export function findGame(slug: string) {
+  return GAME_BY_SLUG.get(slug) ?? GAMES.find((game) => game.id === slug);
+}
+
 const normalize = (value: string) => value.trim().toLowerCase();
 
 export function hasGenre(game: Game, genre: string) {
@@ -97,6 +108,51 @@ export function gameMeta(game: Game): string {
 
   if (!picks.length) picks.push(...tags.slice(0, 2));
   return picks.join(" · ");
+}
+
+/** The first recognised genre, used for breadcrumbs and related games. */
+export function primaryGenre(game: Game): string {
+  return (
+    GENRE_ORDER.find((genre) => hasGenre(game, genre)) ??
+    game.tags?.[0] ??
+    "Browser game"
+  );
+}
+
+/** A readable description that does not stop in the middle of the last word. */
+export function gameSummary(game: Game): string {
+  const description = (game.description ?? "").trim().replace(/\s+/g, " ");
+  if (!description) {
+    return `${game.name} is a free browser game you can play instantly at mathclass.uk.`;
+  }
+  if (description.length >= 155) {
+    return `${description.replace(/\s+\S*$/, "")}…`;
+  }
+  return /[.!?…]$/.test(description) ? description : `${description}.`;
+}
+
+/** Related titles share the most genres/tags, with covered games first. */
+export function relatedGames(game: Game, limit = 8): Game[] {
+  const tags = new Set((game.tags ?? []).map(normalize));
+  const genre = primaryGenre(game);
+
+  return GAMES.filter((candidate) => candidate.id !== game.id)
+    .map((candidate) => {
+      const shared = (candidate.tags ?? []).filter((tag) => tags.has(normalize(tag))).length;
+      return {
+        candidate,
+        score:
+          shared + (primaryGenre(candidate) === genre ? 2 : 0) + (candidate.cover ? 0.5 : 0),
+      };
+    })
+    .filter(({ score }) => score > 0)
+    .sort(
+      (a, b) =>
+        b.score - a.score ||
+        Number(Boolean(b.candidate.cover)) - Number(Boolean(a.candidate.cover)),
+    )
+    .slice(0, limit)
+    .map(({ candidate }) => candidate);
 }
 
 export function formatCount(value: number) {
