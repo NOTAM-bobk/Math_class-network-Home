@@ -30,15 +30,21 @@ const PAGES: Record<LegalKind, LegalPage> = {
         ],
       },
       {
-        heading: "Games run on other sites",
+        heading: "Games and the embedded player",
         body: [
-          "Every cover links to the game on games.mathclass.uk, or for a few titles, another games host. Opening a game leaves this site, and the destination's terms, privacy policy and content rules apply from that point.",
+          "Every cover opens a game page on this site. The player on that page loads the game from games.mathclass.uk, or for a few titles another games host. The Open game control opens that host directly. Once a game loads, the destination's terms, privacy policy and content rules apply from that point.",
         ],
       },
       {
         heading: "Movies and shows",
         body: [
           "The Movies and TV shows links open videos.mathclass.uk, the video side of the network. Its own terms, privacy policy and content rules apply from the point you arrive there.",
+        ],
+      },
+      {
+        heading: "Advertising",
+        body: [
+          "Some pages include advertising supplied by third-party ad networks. Those networks serve the ad inside its own frame and may set cookies or similar technologies, or receive your IP address and browser information, under their own privacy policies. The site does not pass your search terms to them.",
         ],
       },
       {
@@ -68,12 +74,18 @@ const PAGES: Record<LegalKind, LegalPage> = {
   },
   privacy: {
     title: "Privacy Policy",
-    lead: "The short version: there is no account, no analytics and no advertising here, and what you search for never leaves your browser.",
+    lead: "The short version: there is no account and no analytics here. Your search stays in your browser; third-party ad slots are the one place data may leave the page.",
     sections: [
       {
         heading: "What this site stores",
         body: [
-          "This site does not ask you to sign in, sets no cookies of its own and loads no analytics, advertising or tracking scripts. The static host that serves the files may keep standard request logs.",
+          "This site does not ask you to sign in and sets no cookies of its own. It does load third-party ad scripts, which may set cookies or local storage and receive your IP address, browser information and the page you are viewing. The static host that serves the files may keep standard request logs.",
+        ],
+      },
+      {
+        heading: "Advertising",
+        body: [
+          "The 160x600 ad slot on the library and game pages is supplied by a third-party ad network inside its own frame. That network controls the ad content and its measurement, and its privacy policy covers the data it collects. Blocking third-party scripts may hide the ad without affecting the games.",
         ],
       },
       {
@@ -91,7 +103,7 @@ const PAGES: Record<LegalKind, LegalPage> = {
       {
         heading: "Opening a game",
         body: [
-          "Games open on games.mathclass.uk or another games host. Once you follow a link, the destination's privacy policy covers anything it collects.",
+          "Games load in an embedded player from games.mathclass.uk or another games host. Once the player loads, that host's privacy policy covers the requests and anything it collects. The Open game control opens the same host in a new tab.",
         ],
       },
       {

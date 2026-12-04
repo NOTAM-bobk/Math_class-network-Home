@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { AdSlot } from "../components/AdSlot";
 import { CategoryShelf } from "../components/CategoryShelf";
 import { Cover } from "../components/Cover";
 import { Footer } from "../components/Footer";
@@ -8,7 +9,7 @@ import { Header } from "../components/Header";
 import { HubInfo } from "../components/HubInfo";
 import { WatchBand } from "../components/WatchBand";
 import { FAQ } from "../data/faq";
-import { formatCount, GAMES, GAME_COUNT, GENRES, SHELVES } from "../data/games";
+import { formatCount, gameSlug, GAMES, GAME_COUNT, GENRES, SHELVES } from "../data/games";
 import { SITE } from "../data/site";
 import { searchGames } from "../lib/search";
 import { useSeo } from "../lib/seo";
@@ -64,6 +65,7 @@ function TvIcon() {
 
 export default function Library() {
   const [params, setParams] = useSearchParams();
+  const navigate = useNavigate();
   const query = params.get("q") ?? "";
   const genre = params.get("tag") ?? "";
   const browsing = !query.trim() && !genre;
@@ -202,7 +204,7 @@ export default function Library() {
   function shuffle() {
     if (!list.length) return;
     const game = list[Math.floor(Math.random() * list.length)];
-    window.open(game.url, "_blank", "noopener,noreferrer");
+    navigate(`/game/${gameSlug(game)}`);
   }
 
   return (
@@ -366,6 +368,10 @@ export default function Library() {
               <>
                 {browsing ? (
                   <>
+                    <div className="ad-break">
+                      <AdSlot />
+                    </div>
+
                     <div className="shelves">
                       {SHELVES.map((shelf) => (
                         <CategoryShelf key={shelf.name} shelf={shelf} />
