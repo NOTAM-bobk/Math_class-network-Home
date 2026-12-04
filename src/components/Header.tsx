@@ -1,6 +1,7 @@
 import type { RefObject } from "react";
 import { Link } from "react-router-dom";
 import { formatCount, GAME_COUNT } from "../data/games";
+import { SITE } from "../data/site";
 import { Brand } from "./Brand";
 
 export type SearchBinding = {
@@ -87,6 +88,29 @@ export function Header({ search }: HeaderProps) {
         )}
 
         {search ? <span className="topbar-count">{formatCount(GAME_COUNT)} games</span> : null}
+
+        <button
+          type="button"
+          className="panic"
+          onClick={() => window.location.replace(SITE.panicUrl)}
+          title="Leave this site quickly — opens Google Classroom"
+          aria-label="Leave this site quickly and open Google Classroom"
+        >
+          <svg
+            width="15"
+            height="15"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M9 3.5H4.5v13H9M13 6.5 16.5 10 13 13.5M16.5 10H8.5" />
+          </svg>
+          <span>Panic</span>
+        </button>
       </div>
     </header>
   );

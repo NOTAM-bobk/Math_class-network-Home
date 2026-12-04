@@ -1,10 +1,14 @@
 import { useEffect } from "react";
 import { SITE } from "../data/site";
 
+type JsonLd = Record<string, unknown> | Record<string, unknown>[];
+
 type SeoInput = {
   title: string;
   description: string;
   path: string;
+  /** Page-specific structured data; removed when a page does not supply it. */
+  jsonLd?: JsonLd;
 };
 
 function setMeta(attr: "name" | "property", key: string, content: string) {
@@ -27,8 +31,10 @@ function setCanonical(href: string) {
   element.setAttribute("href", href);
 }
 
-/** Keeps title, description, canonical and social tags in sync with the active route. */
-export function useSeo({ title, description, path }: SeoInput) {
+const STRUCTURED_DATA_ID = "page-structured-data";
+
+/** Keeps title, description, canonical, social tags and page JSON-LD in sync with the route. */
+export function useSeo({ title, description, path, jsonLd }: SeoInput) {
   useEffect(() => {
     const url = `${SITE.url}${path}`;
 
@@ -40,5 +46,19 @@ export function useSeo({ title, description, path }: SeoInput) {
     setMeta("name", "twitter:title", title);
     setMeta("name", "twitter:description", description);
     setCanonical(url);
-  }, [title, description, path]);
+
+    let script = document.getElementById(STRUCTURED_DATA_ID) as HTMLScriptElement | null;
+
+    if (jsonLd) {
+      if (!script) {
+        script = document.createElement("script");
+        script.type = "application/ld+json";
+        script.id = STRUCTURED_DATA_ID;
+        document.head.appendChild(script);
+      }
+      script.textContent = JSON.stringify(jsonLd);
+    } else if (script) {
+      script.remove();
+    }
+  }, [title, description, path, jsonLd]);
 }

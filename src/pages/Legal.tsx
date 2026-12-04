@@ -36,6 +36,12 @@ const PAGES: Record<LegalKind, LegalPage> = {
         ],
       },
       {
+        heading: "Movies and shows",
+        body: [
+          "The Movies and TV shows links open videos.mathclass.uk, the video side of the network. Its own terms, privacy policy and content rules apply from the point you arrive there.",
+        ],
+      },
+      {
         heading: "Covers and game artwork",
         body: [
           "Game titles, covers and screenshots belong to the people who made them. They appear here to identify each game in the catalogue. If you hold the rights to artwork and want an entry changed or removed, open an issue on the project repository.",
@@ -79,13 +85,19 @@ const PAGES: Record<LegalKind, LegalPage> = {
       {
         heading: "Cover images",
         body: [
-          "Cover images load from games.mathclass.uk, which receives your IP address and the image request as the host of those files. Its privacy policy covers those requests.",
+          "Most cover images load from games.mathclass.uk, which receives your IP address and the image request as the host of those files. A small set of replacement covers is stored with this site. The games hub's privacy policy covers requests to its files.",
         ],
       },
       {
         heading: "Opening a game",
         body: [
           "Games open on games.mathclass.uk or another games host. Once you follow a link, the destination's privacy policy covers anything it collects.",
+        ],
+      },
+      {
+        heading: "Movies and shows",
+        body: [
+          "The movie and show links open videos.mathclass.uk. Once you follow one, its privacy policy and player cover the requests and playback there.",
         ],
       },
       {

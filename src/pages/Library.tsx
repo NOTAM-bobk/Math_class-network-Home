@@ -1,10 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
+import { CategoryShelf } from "../components/CategoryShelf";
 import { Cover } from "../components/Cover";
 import { Footer } from "../components/Footer";
 import { GameCard } from "../components/GameCard";
 import { Header } from "../components/Header";
-import { formatCount, GAMES, GAME_COUNT, GENRES } from "../data/games";
+import { HubInfo } from "../components/HubInfo";
+import { WatchBand } from "../components/WatchBand";
+import { FAQ } from "../data/faq";
+import { formatCount, GAMES, GAME_COUNT, GENRES, SHELVES } from "../data/games";
 import { SITE } from "../data/site";
 import { searchGames } from "../lib/search";
 import { useSeo } from "../lib/seo";
@@ -12,23 +16,107 @@ import { useSeo } from "../lib/seo";
 const FIRST_BATCH = 72;
 const NEXT_BATCH = 48;
 
+function PlayIcon() {
+  return (
+    <svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true">
+      <path d="M5 3.2 12.4 8 5 12.8Z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function FilmIcon() {
+  return (
+    <svg
+      width="15"
+      height="15"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="2.5" y="5" width="19" height="14" rx="2.5" />
+      <path d="M7 5v14M17 5v14M2.5 9.5h19M2.5 14.5h19" />
+    </svg>
+  );
+}
+
+function TvIcon() {
+  return (
+    <svg
+      width="15"
+      height="15"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="2.5" y="7" width="19" height="12.5" rx="2.5" />
+      <path d="m8 3 4 4 4-4M8.5 11.5h7" />
+    </svg>
+  );
+}
+
 export default function Library() {
   const [params, setParams] = useSearchParams();
   const query = params.get("q") ?? "";
   const genre = params.get("tag") ?? "";
+  const browsing = !query.trim() && !genre;
 
   const inputRef = useRef<HTMLInputElement>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
   const firstRender = useRef(true);
   const [visible, setVisible] = useState(FIRST_BATCH);
 
+  const results = useMemo(() => searchGames(GAMES, query, genre), [query, genre]);
+  // Covers are the browse surface, so put every real cover before the designed
+  // fallbacks in the complete catalogue. Search keeps relevance order.
+  const browseOrder = useMemo(
+    () =>
+      [...GAMES].sort(
+        (a, b) => Number(Boolean(b.cover)) - Number(Boolean(a.cover)),
+      ),
+    [],
+  );
+  const list = browsing ? browseOrder : results;
+
+  const structuredData = useMemo(
+    () => [
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: FAQ.map((item) => ({
+          "@type": "Question",
+          name: item.question,
+          acceptedAnswer: { "@type": "Answer", text: item.answer },
+        })),
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        name: "Game categories on mathclass games",
+        itemListElement: SHELVES.map((shelf, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          name: `${shelf.name} games`,
+          url: `${SITE.url}/?tag=${encodeURIComponent(shelf.name)}`,
+        })),
+      },
+    ],
+    [],
+  );
+
   useSeo({
-    title: `Unblocked games, one tab away — ${SITE.name}`,
+    title: SITE.title,
     description: SITE.description,
     path: "/",
+    jsonLd: structuredData,
   });
-
-  const results = useMemo(() => searchGames(GAMES, query, genre), [query, genre]);
 
   const setFilters = useCallback(
     (nextQuery: string, nextGenre: string) => {
@@ -40,12 +128,12 @@ export default function Library() {
     [setParams],
   );
 
-  // A new filter starts the shelf from the top again.
+  // A new filter starts the catalogue from the top again.
   useEffect(() => {
     setVisible(FIRST_BATCH);
   }, [query, genre]);
 
-  // Searching from deep in the grid jumps back to the start of the shelf.
+  // Searching from deep in the page jumps back to the start of the library.
   useEffect(() => {
     if (firstRender.current) {
       firstRender.current = false;
@@ -60,12 +148,12 @@ export default function Library() {
   // The next batch loads as the end of the grid comes into view.
   useEffect(() => {
     const node = sentinelRef.current;
-    if (!node || visible >= results.length) return;
+    if (!node || visible >= list.length) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries.some((entry) => entry.isIntersecting)) {
-          setVisible((current) => Math.min(current + NEXT_BATCH, results.length));
+          setVisible((current) => Math.min(current + NEXT_BATCH, list.length));
         }
       },
       { rootMargin: "600px 0px" },
@@ -73,7 +161,7 @@ export default function Library() {
 
     observer.observe(node);
     return () => observer.disconnect();
-  }, [visible, results.length]);
+  }, [visible, list.length]);
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -100,19 +188,20 @@ export default function Library() {
   }, [genre, query, setFilters]);
 
   const heroGames = useMemo(() => GAMES.filter((game) => game.cover).slice(0, 3), []);
-  const shown = results.slice(0, visible);
+  const shown = list.slice(0, visible);
 
   const countLabel = useMemo(() => {
-    const games = `${formatCount(results.length)} ${results.length === 1 ? "game" : "games"}`;
+    const count = browsing ? GAME_COUNT : results.length;
+    const games = `${formatCount(count)} ${count === 1 ? "game" : "games"}`;
     const trimmed = query.trim();
     if (trimmed) return `${games} for “${trimmed}”${genre ? ` in ${genre}` : ""}`;
     if (genre) return `${games} in ${genre}`;
-    return games;
-  }, [genre, query, results.length]);
+    return `${games} in ${formatCount(SHELVES.length)} shelves`;
+  }, [browsing, genre, query, results.length]);
 
   function shuffle() {
-    if (!results.length) return;
-    const game = results[Math.floor(Math.random() * results.length)];
+    if (!list.length) return;
+    const game = list[Math.floor(Math.random() * list.length)];
     window.open(game.url, "_blank", "noopener,noreferrer");
   }
 
@@ -128,19 +217,50 @@ export default function Library() {
         <section className="hero" aria-labelledby="hero-title">
           <div className="wrap hero-inner">
             <div className="hero-copy">
+              <p className="hero-eyebrow">
+                <span aria-hidden="true" />
+                The mathclass unblocked hub
+              </p>
               <h1 id="hero-title">
-                Unblocked games,{" "}
-                <br />
-                one tab away.
+                Unblocked games for school.
+                <span className="hero-second">Movies and shows too.</span>
               </h1>
               <p className="hero-lead">
-                A shelf of {formatCount(GAME_COUNT)} browser games. Search for the one you have in mind,
-                or scroll the covers until something catches your eye.
+                {formatCount(GAME_COUNT)} browser games sorted into shelves you can scroll. Search
+                for a title, or jump into unblocked movies and TV shows on videos.mathclass.uk.
               </p>
+
+              <div className="hero-actions">
+                <a className="btn btn-primary" href="#games">
+                  <PlayIcon />
+                  Browse games
+                </a>
+                <a
+                  className="btn btn-ghost"
+                  href={SITE.videosOrigin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="Opens videos.mathclass.uk"
+                >
+                  <FilmIcon />
+                  Unblocked movies
+                </a>
+                <a
+                  className="btn btn-ghost"
+                  href={SITE.videosOrigin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="Opens videos.mathclass.uk"
+                >
+                  <TvIcon />
+                  TV shows
+                </a>
+              </div>
+
               <ul className="hero-facts">
                 <li>Free to play</li>
                 <li>No sign-in</li>
-                <li>Nothing to install</li>
+                <li>Movies &amp; shows</li>
               </ul>
             </div>
 
@@ -166,11 +286,23 @@ export default function Library() {
 
         <section className="library" id="games" aria-labelledby="library-title">
           <div className="wrap">
-            <h2 className="sr-only" id="library-title">
-              Games library
-            </h2>
+            <div className="section-head library-head">
+              <div>
+                <p className="section-kicker">
+                  {browsing ? "The library" : genre ? "Category" : "Search"}
+                </p>
+                <h2 id="library-title">
+                  {browsing ? "Browse by category" : genre ? `${genre} games` : "Search results"}
+                </h2>
+              </div>
+              {browsing ? (
+                <p className="section-note">
+                  {formatCount(GAME_COUNT)} games across {formatCount(SHELVES.length)} shelves.
+                </p>
+              ) : null}
+            </div>
 
-            <div className="genre-rail" role="group" aria-label="Filter by genre">
+            <div className="genre-rail" role="group" aria-label="Filter by category">
               <button
                 type="button"
                 className="chip"
@@ -199,56 +331,84 @@ export default function Library() {
               <p className="library-count" role="status" aria-live="polite">
                 {countLabel}
               </p>
-              <button
-                type="button"
-                className="shuffle"
-                onClick={shuffle}
-                disabled={!results.length}
-                title="Open a random game from these results"
-              >
-                <svg
-                  width="15"
-                  height="15"
-                  viewBox="0 0 20 20"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
+              <div className="library-actions">
+                {!browsing ? (
+                  <Link className="results-back" to="/">
+                    <span aria-hidden="true">←</span> All categories
+                  </Link>
+                ) : null}
+                <button
+                  type="button"
+                  className="shuffle"
+                  onClick={shuffle}
+                  disabled={!list.length}
+                  title="Open a random game from these results"
                 >
-                  <path d="M3 5h3l8 10h3M14 5h3v3M3 15h3l3.4-4.2M14 15h3v-3" />
-                </svg>
-                Shuffle
-              </button>
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M3 5h3l8 10h3M14 5h3v3M3 15h3l3.4-4.2M14 15h3v-3" />
+                  </svg>
+                  Shuffle
+                </button>
+              </div>
             </div>
 
-            {results.length ? (
+            {list.length ? (
               <>
+                {browsing ? (
+                  <>
+                    <div className="shelves">
+                      {SHELVES.map((shelf) => (
+                        <CategoryShelf key={shelf.name} shelf={shelf} />
+                      ))}
+                    </div>
+
+                    <WatchBand />
+
+                    <div className="section-head all-games-head">
+                      <div>
+                        <p className="section-kicker">The full catalogue</p>
+                        <h2 id="all-games-title">All {formatCount(GAME_COUNT)} games</h2>
+                      </div>
+                      <p className="section-note">Covers first. Keep scrolling to load the rest.</p>
+                    </div>
+                  </>
+                ) : null}
+
                 <div className="game-grid">
                   {shown.map((game) => (
                     <GameCard key={game.id} game={game} />
                   ))}
                 </div>
 
-                {visible < results.length ? (
+                {visible < list.length ? (
                   <div className="more" ref={sentinelRef}>
                     <button
                       type="button"
                       className="more-button"
                       onClick={() =>
-                        setVisible((current) => Math.min(current + NEXT_BATCH, results.length))
+                        setVisible((current) => Math.min(current + NEXT_BATCH, list.length))
                       }
                     >
                       Show more games
                     </button>
                     <p aria-hidden="true">
-                      {formatCount(visible)} of {formatCount(results.length)}
+                      {formatCount(visible)} of {formatCount(list.length)}
                     </p>
                   </div>
                 ) : (
                   <p className="grid-end">
-                    That&apos;s all {formatCount(results.length)}. Time to play one.
+                    That&apos;s all {formatCount(list.length)}.{" "}
+                    {browsing ? "Pick a cover and play." : "Try another search."}
                   </p>
                 )}
               </>
@@ -273,6 +433,8 @@ export default function Library() {
             )}
           </div>
         </section>
+
+        <HubInfo />
       </main>
 
       <Footer />

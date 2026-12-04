@@ -4,7 +4,11 @@ export const SITE = {
   domain: "mathclass.uk",
   url: "https://mathclass.uk",
   gamesOrigin: "https://games.mathclass.uk",
+  videosOrigin: "https://videos.mathclass.uk",
   repo: "https://github.com/NOTAM-bobk/Math_class-network-Home",
+  panicUrl: "https://classroom.google.com/",
+  title: "Unblocked Games at School, Movies & Shows | mathclass hub",
   description:
-    "A free library of browser games: search the catalogue, browse the covers and jump straight into a game. No sign-in, nothing to install.",
+    "Play 1,500+ unblocked games at school, plus unblocked movies and TV shows at videos.mathclass.uk. Free, no sign-in, one unblocked hub.",
+  tagline: "Unblocked games, movies and shows — one tab away.",
 } as const;

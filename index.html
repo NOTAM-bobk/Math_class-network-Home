@@ -1,13 +1,18 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-GB">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>mathclass games — unblocked browser games</title>
+    <title>Unblocked Games at School, Movies &amp; Shows | mathclass hub</title>
     <meta
       name="description"
-      content="A free library of browser games: search the catalogue, browse the covers and jump straight into a game. No sign-in, nothing to install."
+      content="Play 1,500+ unblocked games at school, plus unblocked movies and TV shows at videos.mathclass.uk. Free, no sign-in, one unblocked hub."
     />
+    <meta
+      name="keywords"
+      content="unblocked games, unblocked games at school, unblocked movies, unblocked shows, unblocked hub, browser games, free games, mathclass"
+    />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
     <link rel="canonical" href="https://mathclass.uk/" />
     <meta name="theme-color" content="#070A14" />
     <meta name="color-scheme" content="dark" />
@@ -15,29 +20,36 @@
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="mathclass games" />
     <meta property="og:locale" content="en_GB" />
-    <meta property="og:title" content="mathclass games — unblocked browser games" />
+    <meta property="og:title" content="Unblocked games at school — plus movies &amp; shows" />
     <meta
       property="og:description"
-      content="A free library of browser games: browse the covers, search the catalogue and start playing in one tab."
+      content="1,500+ unblocked browser games sorted into cover shelves, plus unblocked movies and TV shows at videos.mathclass.uk."
     />
     <meta property="og:url" content="https://mathclass.uk/" />
     <meta property="og:image" content="https://mathclass.uk/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="mathclass games" />
+    <meta property="og:image:alt" content="mathclass — unblocked games, movies and shows" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="mathclass games — unblocked browser games" />
+    <meta name="twitter:title" content="Unblocked games at school — plus movies &amp; shows" />
     <meta
       name="twitter:description"
-      content="A free library of browser games: browse the covers, search the catalogue and start playing in one tab."
+      content="1,500+ unblocked browser games sorted into cover shelves, plus unblocked movies and TV shows at videos.mathclass.uk."
     />
     <meta name="twitter:image" content="https://mathclass.uk/og-image.png" />
 
-    <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml" sizes="any" />
+    <link rel="icon" href="/favicon.svg?v=4" type="image/svg+xml" sizes="any" />
     <link rel="manifest" href="/site.webmanifest" />
+    <link
+      rel="alternate"
+      type="text/plain"
+      href="/llms.txt"
+      title="AI-readable summary of mathclass"
+    />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="preconnect" href="https://games.mathclass.uk" crossorigin />
+    <link rel="preconnect" href="https://videos.mathclass.uk" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Inter+Tight:wght@400;500;600&display=swap"
       rel="stylesheet"
@@ -46,18 +58,44 @@
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "WebSite",
-        "name": "mathclass games",
-        "url": "https://mathclass.uk/",
-        "description": "A free library of browser games with covers you can search and scroll.",
-        "potentialAction": {
-          "@type": "SearchAction",
-          "target": {
-            "@type": "EntryPoint",
-            "urlTemplate": "https://mathclass.uk/?q={search_term_string}"
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://mathclass.uk/#website",
+            "name": "mathclass games",
+            "alternateName": ["mathclass hub", "mathclass unblocked hub"],
+            "url": "https://mathclass.uk/",
+            "description": "An unblocked hub with 1,500+ browser games, plus unblocked movies and TV shows at videos.mathclass.uk.",
+            "inLanguage": "en-GB",
+            "publisher": {
+              "@type": "Organization",
+              "name": "mathclass",
+              "url": "https://mathclass.uk/"
+            },
+            "potentialAction": {
+              "@type": "SearchAction",
+              "target": {
+                "@type": "EntryPoint",
+                "urlTemplate": "https://mathclass.uk/?q={search_term_string}"
+              },
+              "query-input": "required name=search_term_string"
+            }
           },
-          "query-input": "required name=search_term_string"
-        }
+          {
+            "@type": "CollectionPage",
+            "@id": "https://mathclass.uk/#webpage",
+            "url": "https://mathclass.uk/",
+            "name": "Unblocked games at school, movies and shows",
+            "isPartOf": { "@id": "https://mathclass.uk/#website" },
+            "about": [
+              "Unblocked games at school",
+              "Unblocked movies",
+              "TV shows",
+              "Browser games"
+            ],
+            "description": "Browse 1,500+ unblocked browser games by category, then open unblocked movies and TV shows at videos.mathclass.uk."
+          }
+        ]
       }
     </script>
     <script>
@@ -76,10 +114,23 @@
   <body>
     <div id="root"></div>
     <noscript>
-      <p style="font: 16px/1.6 system-ui; padding: 24px">
-        mathclass games needs JavaScript to search the library. The games themselves live at
-        games.mathclass.uk.
-      </p>
+      <div style="max-width: 720px; margin: 0 auto; padding: 32px 20px; font: 16px/1.6 system-ui">
+        <h1 style="font-size: 2rem; line-height: 1.1">Unblocked games, movies and shows</h1>
+        <p style="margin-top: 14px">
+          mathclass is an unblocked hub for the school break: 1,500+ browser games you can search
+          and browse by category, plus unblocked movies and TV shows at videos.mathclass.uk. There
+          is no account and nothing to install.
+        </p>
+        <p style="margin-top: 14px">
+          <a href="https://games.mathclass.uk">Browse the games hub</a> ·
+          <a href="https://videos.mathclass.uk">Watch movies and shows</a> ·
+          <a href="https://mathclass.uk/terms">Terms</a>
+        </p>
+        <p style="margin-top: 14px">
+          This library needs JavaScript to search the catalogue. The games themselves live at
+          games.mathclass.uk.
+        </p>
+      </div>
     </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>

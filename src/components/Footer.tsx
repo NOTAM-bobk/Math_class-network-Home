@@ -11,13 +11,14 @@ export function Footer() {
           <div className="footer-brand">
             <Brand />
             <p>
-              {formatCount(GAME_COUNT)} browser games in one place. Search the shelf, pick a cover and
-              start playing — free, with no account and nothing to install.
+              The unblocked hub for the school break: {formatCount(GAME_COUNT)} browser games, plus
+              unblocked movies and TV shows at videos.mathclass.uk. Free, with no account and
+              nothing to install.
             </p>
           </div>
 
           <nav className="footer-col" aria-label="Browse games">
-            <h2>Browse</h2>
+            <h2>Games</h2>
             <ul>
               <li>
                 <Link to="/">All games</Link>
@@ -37,12 +38,45 @@ export function Footer() {
             </ul>
           </nav>
 
-          <nav className="footer-col" aria-label="About the site">
-            <h2>About</h2>
+          <nav className="footer-col" aria-label="Watch movies and shows">
+            <h2>Watch</h2>
+            <ul>
+              <li>
+                <a href={SITE.videosOrigin} target="_blank" rel="noopener noreferrer">
+                  Unblocked movies
+                </a>
+              </li>
+              <li>
+                <a href={SITE.videosOrigin} target="_blank" rel="noopener noreferrer">
+                  TV shows
+                </a>
+              </li>
+            </ul>
+          </nav>
+
+          <nav className="footer-col" aria-label="The mathclass network">
+            <h2>Hub</h2>
             <ul>
               <li>
                 <a href={SITE.gamesOrigin}>Games hub</a>
               </li>
+              <li>
+                <a href={SITE.videosOrigin} target="_blank" rel="noopener noreferrer">
+                  Videos hub
+                </a>
+              </li>
+              <li>
+                <a href={SITE.repo}>GitHub</a>
+              </li>
+              <li>
+                <a href="/llms.txt">llms.txt</a>
+              </li>
+            </ul>
+          </nav>
+
+          <nav className="footer-col" aria-label="Site information">
+            <h2>Site</h2>
+            <ul>
               <li>
                 <Link to="/terms">Terms</Link>
               </li>
@@ -50,7 +84,7 @@ export function Footer() {
                 <Link to="/privacy">Privacy</Link>
               </li>
               <li>
-                <a href={SITE.repo}>Source on GitHub</a>
+                <a href="/sitemap.xml">Sitemap</a>
               </li>
             </ul>
           </nav>

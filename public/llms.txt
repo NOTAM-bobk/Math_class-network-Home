@@ -1,0 +1,39 @@
+# mathclass — unblocked games, movies and shows
+
+> mathclass.uk is a free unblocked hub for school breaks. It indexes 1,500+ browser games with covers, search and category shelves. The same network runs videos.mathclass.uk for unblocked movies and TV shows. No account or download is needed.
+
+## Games
+
+- [All unblocked games](https://mathclass.uk/) — 1,500+ browser games, covers first
+- [Action games](https://mathclass.uk/?tag=Action)
+- [Puzzle games](https://mathclass.uk/?tag=Puzzle)
+- [Arcade games](https://mathclass.uk/?tag=Arcade)
+- [Racing games](https://mathclass.uk/?tag=Racing)
+- [Shooting games](https://mathclass.uk/?tag=Shooting)
+- [Sports games](https://mathclass.uk/?tag=Sports)
+- [2 player games](https://mathclass.uk/?tag=2%20Player)
+- [Games hub](https://games.mathclass.uk/) — where every game opens
+
+## Movies and shows
+
+- [Unblocked movies and TV shows](https://videos.mathclass.uk/) — instant playback, no sign-in
+- The video hub has Movies, Shows and Watchlist tabs.
+
+## About this site
+
+- mathclass.uk is a React catalogue served as a static site.
+- Game covers and metadata come from the mathclass games hub; a small set of replacement covers is stored locally.
+- Every game link opens in a new tab on games.mathclass.uk.
+- Searches are answered in the browser and kept in the page URL as `?q=`. Category filters use `?tag=`.
+- Privacy: no accounts, no analytics, no advertising scripts on this site. See https://mathclass.uk/privacy
+- Terms: https://mathclass.uk/terms
+- Source: https://github.com/NOTAM-bobk/Math_class-network-Home
+
+## Common questions
+
+- What are unblocked games? Browser games that run in a tab without a download.
+- Can I play them at school? The site is built for that; whether a game loads still depends on the school network.
+- Where are the movies and shows? At https://videos.mathclass.uk/.
+- Is it free? Yes, browsing and playing are free.
+
+Last updated: 4 December 2026.
