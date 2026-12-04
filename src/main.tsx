@@ -4,6 +4,7 @@ import { BrowserRouter } from "react-router-dom";
 import App from "./App";
 import "./styles.css";
 import "./hub.css";
+import "./game.css";
 
 const container = document.getElementById("root");
 
